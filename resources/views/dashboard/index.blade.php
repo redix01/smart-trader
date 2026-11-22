@@ -11,11 +11,12 @@
     $stakingBalance = $user->staking_balance ?? 0;
     $profitBalance = $user->profit ?? 0;
     $depositBalance = $user->deposit_balance ?? 0;
-    $totalPortfolio = $walletBalance + $depositBalance + $tradingBalance + $holdingsBalance + $stakingBalance + $profitBalance;
+    // Deposits are shown on their own card only and are not part of the total.
+    $totalPortfolio = $walletBalance + $tradingBalance + $holdingsBalance + $stakingBalance + $profitBalance;
 
     $balances = [
         ['label' => 'Wallet', 'value' => $walletBalance, 'color' => '#3b82f6', 'href' => route('user.deposit'), 'hint' => 'Available to fund'],
-        ['label' => 'Deposits', 'value' => $depositBalance, 'color' => '#22c55e', 'href' => route('user.transactions.index'), 'hint' => 'Credited deposits'],
+        ['label' => 'Deposits', 'value' => $depositBalance, 'color' => '#22c55e', 'href' => route('user.transactions.index'), 'hint' => 'Credited deposits', 'in_total' => false],
         ['label' => 'Trading', 'value' => $tradingBalance, 'color' => '#7dd3fc', 'href' => route('user.liveTrading.index'), 'hint' => 'Ready in the Trade Room'],
         ['label' => 'Holdings', 'value' => $holdingsBalance, 'color' => '#2dd4a7', 'href' => route('user.holding.index'), 'hint' => 'Assets you own'],
         ['label' => 'Staking', 'value' => $stakingBalance, 'color' => '#f59e0b', 'href' => route('user.staking.index'), 'hint' => 'Locked and earning'],
@@ -136,7 +137,7 @@
             <div>
                 <p class="text-sm text-gray-400 flex items-center gap-2">{!! $icon($ic['wallet'], 'w-4 h-4') !!} Total portfolio value</p>
                 <div class="text-3xl sm:text-4xl font-bold text-white mt-1 tracking-tight">{{ $user->formatAmount($totalPortfolio) }}</div>
-                <p class="text-xs text-gray-400 mt-1">Wallet, deposits, trading, holdings, staking and profit · updated {{ now()->format('H:i') }}</p>
+                <p class="text-xs text-gray-400 mt-1">Wallet, trading, holdings, staking and profit · updated {{ now()->format('H:i') }}</p>
             </div>
             <a href="{{ route('user.portfolio.index') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-400 hover:text-gold-300">View portfolio {!! $icon($ic['arrow'], 'w-4 h-4') !!}</a>
         </div>
@@ -144,7 +145,7 @@
         @if($totalPortfolio > 0)
             <div class="mt-5 flex h-2.5 rounded-full overflow-hidden bg-gray-700 gap-0.5" role="img" aria-label="Portfolio allocation">
                 @foreach($balances as $b)
-                    @if($b['value'] > 0)<span style="width: {{ $b['value'] / $totalPortfolio * 100 }}%; background: {{ $b['color'] }}"></span>@endif
+                    @if($b['value'] > 0 && ($b['in_total'] ?? true))<span style="width: {{ $b['value'] / $totalPortfolio * 100 }}%; background: {{ $b['color'] }}"></span>@endif
                 @endforeach
             </div>
         @endif

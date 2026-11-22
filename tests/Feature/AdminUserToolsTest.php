@@ -98,6 +98,15 @@ class AdminUserToolsTest extends TestCase
             ->assertSee('Deposits')->assertSee('$250.50');
     }
 
+    public function test_deposits_balance_is_not_counted_in_total_balance(): void
+    {
+        $user = $this->customer(['balance' => 100, 'deposit_balance' => 250.50]);
+
+        $this->assertEqualsWithDelta(100, (float) $user->total_balance, 0.001);
+        $this->actingAs($user)->get(route('user.dashboard'))->assertOk()
+            ->assertSee('$250.50')->assertDontSee('$350.50');
+    }
+
     public function test_admin_places_trade_for_user_from_trading_balance(): void
     {
         $user = $this->customer(['trading_balance' => 1000]);

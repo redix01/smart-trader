@@ -207,7 +207,7 @@ class User extends Authenticatable
      */
     public function getTotalBalanceAttribute()
     {
-        return $this->balance + $this->deposit_balance + $this->trading_balance + $this->mining_balance + $this->referral_balance + $this->holding_balance + $this->staking_balance + $this->profit;
+        return $this->balance + $this->trading_balance + $this->mining_balance + $this->referral_balance + $this->holding_balance + $this->staking_balance + $this->profit;
     }
 
     /**
