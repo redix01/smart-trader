@@ -17,13 +17,14 @@ class CopyTraderController extends Controller
 
     public function store(Request $request)
     {
+        $this->stripPercentSigns($request);
 
         $validatedData = $request->validate([
             'name' => 'required|string|max:255',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'amount' => 'required|numeric|min:0',
             'win_rate' => 'nullable|string',
-            'profit_share' => 'nullable|string',
+            'profit_share' => 'nullable|numeric|min:0|max:100',
             'win' => 'nullable|string',
             'loss' => 'nullable|string',
         ]);
@@ -46,6 +47,16 @@ class CopyTraderController extends Controller
         return redirect()->back()->with('success', "Trader Created Successfully");
     }
 
+    /** Admins type "10%" into these text fields; keep only the number. */
+    private function stripPercentSigns(Request $request): void
+    {
+        foreach (['win_rate', 'profit_share'] as $field) {
+            if (is_string($request->input($field))) {
+                $request->merge([$field => trim(str_replace('%', '', $request->input($field)))]);
+            }
+        }
+    }
+
     public function edit($id)
     {
 
@@ -53,12 +64,13 @@ class CopyTraderController extends Controller
 
     public function update(Request $request, $id)
     {
+        $this->stripPercentSigns($request);
         $validatedData = $request->validate([
             'name' => 'required|string|max:255',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'amount' => 'required|numeric|min:0',
             'win_rate' => 'nullable|string',
-            'profit_share' => 'nullable|string',
+            'profit_share' => 'nullable|numeric|min:0|max:100',
             'win' => 'nullable|string',
             'loss' => 'nullable|string',
         ]);

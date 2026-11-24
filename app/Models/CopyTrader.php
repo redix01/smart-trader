@@ -25,7 +25,6 @@ class CopyTrader extends Model
     protected $casts = [
         'amount' => 'decimal:2',
         'win_rate' => 'integer',
-        'profit_share' => 'decimal:2',
         'win' => 'integer',
         'loss' => 'integer',
     ];
@@ -38,6 +37,19 @@ class CopyTrader extends Model
     public function active_copied_trades()
     {
         return $this->hasMany(CopiedTrade::class, 'copy_trader_id')->where('status', 1);
+    }
+
+    /**
+     * profit_share is a string column and older rows hold values like "10%",
+     * which a decimal cast cannot parse (it threw on every page listing traders).
+     */
+    public function getProfitShareAttribute($value): ?float
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return preg_match('/-?\d+(?:\.\d+)?/', (string) $value, $m) ? round((float) $m[0], 2) : null;
     }
 
     public function getTotalTradesAttribute()
