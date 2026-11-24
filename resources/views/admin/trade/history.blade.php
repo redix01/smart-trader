@@ -58,11 +58,11 @@
             <nav class="-mb-px flex space-x-8" aria-label="Tabs">
                 <button id="openTradesTab" class="tab-button py-2 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 font-medium text-sm">
                     Open Trades
-                    <span class="ml-2 bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">{{ $openTrades->count() }}</span>
+                    <span class="ml-2 bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">{{ $openTrades->total() }}</span>
                 </button>
                 <button id="closedTradesTab" class="tab-button py-2 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 font-medium text-sm">
                     Closed Trades
-                    <span class="ml-2 bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">{{ $closedTrades->count() }}</span>
+                    <span class="ml-2 bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">{{ $closedTrades->total() }}</span>
                 </button>
             </nav>
         </div>
@@ -155,13 +155,14 @@
                         @endforelse
                     </tbody>
                 </table>
+                @if($openTrades->hasPages())<div class="px-6 py-3 border-t border-gray-200 dark:border-gray-700">{{ $openTrades->links() }}</div>@endif
                 
                 <!-- Summary Row -->
                 <div class="px-6 py-4 bg-gray-50 dark:bg-gray-700 border-t border-gray-200 dark:border-gray-600">
                     <div class="flex justify-between items-center">
                         <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Total PnL:</span>
-                        <span class="text-lg font-bold {{ $openTrades->sum('profit_loss') >= 0 ? 'text-green-600' : 'text-red-600' }}">
-                            ${{ number_format($openTrades->sum('profit_loss') ?? 0, 2) }}
+                        <span class="text-lg font-bold {{ $openPnl >= 0 ? 'text-green-600' : 'text-red-600' }}">
+                            ${{ number_format($openPnl ?? 0, 2) }}
                         </span>
                     </div>
                 </div>
@@ -245,13 +246,14 @@
                         @endforelse
                     </tbody>
                 </table>
+                @if($closedTrades->hasPages())<div class="px-6 py-3 border-t border-gray-200 dark:border-gray-700">{{ $closedTrades->links() }}</div>@endif
                 
                 <!-- Summary Row -->
                 <div class="px-6 py-4 bg-gray-50 dark:bg-gray-700 border-t border-gray-200 dark:border-gray-600">
                     <div class="flex justify-between items-center">
                         <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Total PnL:</span>
-                        <span class="text-lg font-bold {{ $closedTrades->sum('profit_loss') >= 0 ? 'text-green-600' : 'text-red-600' }}">
-                            ${{ number_format($closedTrades->sum('profit_loss') ?? 0, 2) }}
+                        <span class="text-lg font-bold {{ $closedPnl >= 0 ? 'text-green-600' : 'text-red-600' }}">
+                            ${{ number_format($closedPnl ?? 0, 2) }}
                         </span>
                     </div>
                 </div>
@@ -439,6 +441,11 @@ document.addEventListener('DOMContentLoaded', function() {
             console.log('Closed trades tab clicked');
             switchTab(closedTradesTab, closedTradesContent, openTradesTab, openTradesContent);
         });
+
+        // Paging through closed trades reloads the page: reopen the Closed tab.
+        if (new URLSearchParams(window.location.search).has('closed_page')) {
+            switchTab(closedTradesTab, closedTradesContent, openTradesTab, openTradesContent);
+        }
         
         console.log('Event listeners attached successfully');
         

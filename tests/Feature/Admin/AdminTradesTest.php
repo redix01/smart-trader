@@ -75,6 +75,25 @@ class AdminTradesTest extends AdminTestCase
             ->assertViewHas('closedTrades', fn ($c) => $c->count() === 1);
     }
 
+    public function test_trade_history_is_paginated_so_large_tables_do_not_exhaust_memory(): void
+    {
+        $user = $this->member();
+        $pair = $this->pair();
+        foreach (range(1, 60) as $i) {
+            Trade::create(['user_id' => $user->id, 'trade_pair_id' => $pair->id, 'amount' => 10, 'status' => 'open', 'action_type' => 'buy', 'profit_loss' => 1]);
+        }
+        Trade::create(['user_id' => $user->id, 'trade_pair_id' => $pair->id, 'amount' => 10, 'status' => 'closed', 'action_type' => 'buy', 'profit_loss' => -4]);
+
+        $this->asAdmin()->get(route('admin.trade.history'))->assertOk()
+            ->assertViewHas('openTrades', fn ($p) => $p->count() === 50 && $p->total() === 60)
+            ->assertViewHas('openPnl', fn ($v) => (float) $v === 60.0)
+            ->assertViewHas('closedPnl', fn ($v) => (float) $v === -4.0)
+            ->assertSee('open_page=2', false);
+
+        $this->asAdmin()->get(route('admin.trade.history', ['open_page' => 2]))->assertOk()
+            ->assertViewHas('openTrades', fn ($p) => $p->count() === 10);
+    }
+
     public function test_editing_pnl_of_a_closed_trade_moves_the_balance_by_the_difference_only(): void
     {
         $user = $this->member(['balance' => 0]);

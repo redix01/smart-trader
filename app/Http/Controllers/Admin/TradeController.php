@@ -85,10 +85,15 @@ class TradeController extends Controller
         $filterUser = $request->filled('user') ? User::find($request->query('user')) : null;
         $base = fn () => Trade::with(['user', 'trade_pair'])->when($filterUser, fn ($q) => $q->where('user_id', $filterUser->id));
 
-        $openTrades = $base()->where('status', 'open')->latest()->get();
-        $closedTrades = $base()->where('status', 'closed')->orderBy('updated_at', 'desc')->get();
+        // Paginated: loading every trade at once ran production out of memory (128 MB).
+        $openTrades = $base()->where('status', 'open')->latest()
+            ->paginate(50, ['*'], 'open_page')->withQueryString();
+        $closedTrades = $base()->where('status', 'closed')->orderBy('updated_at', 'desc')
+            ->paginate(50, ['*'], 'closed_page')->withQueryString();
+        $openPnl = $base()->where('status', 'open')->sum('profit_loss');
+        $closedPnl = $base()->where('status', 'closed')->sum('profit_loss');
 
-        return view('admin.trade.history', compact('openTrades', 'closedTrades', 'filterUser'));
+        return view('admin.trade.history', compact('openTrades', 'closedTrades', 'openPnl', 'closedPnl', 'filterUser'));
     }
 
     /**
