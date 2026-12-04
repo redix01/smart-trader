@@ -28,7 +28,7 @@ class DepositMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: env('APP_NAME') . ' - Deposit Confirmation',
+            subject: config('app.name') . ' - Deposit Confirmation',
         );
     }
 

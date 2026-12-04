@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>{{ env('APP_NAME') }} - Admin Dashboard</title>
+  <title>{{ config('app.name') }} - Admin Dashboard</title>
   <link rel="icon" href="{{ asset('assets/img/favicon.png') }}" type="image/x-icon">
     
   <!-- Tailwind CSS CDN for immediate styling -->
@@ -433,7 +433,7 @@
 
 
     <p class="my-10 text-sm text-center text-gray-500">
-        &copy; {{ Date('Y') }} <a href="https://flowbite.com/" class="hover:underline" target="_blank">{{ env('APP_NAME') }}</a>. All rights reserved.
+        &copy; {{ Date('Y') }} <a href="https://flowbite.com/" class="hover:underline" target="_blank">{{ config('app.name') }}</a>. All rights reserved.
     </p>
 
   </div>

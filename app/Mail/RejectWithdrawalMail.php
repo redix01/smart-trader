@@ -29,7 +29,7 @@ class RejectWithdrawalMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: env('APP_NAME') . ' - Withdrawal Request Declined',
+            subject: config('app.name') . ' - Withdrawal Request Declined',
         );
     }
 

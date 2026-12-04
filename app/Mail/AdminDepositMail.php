@@ -28,7 +28,7 @@ class AdminDepositMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: env('APP_NAME') . ' - New Deposit Alert',
+            subject: config('app.name') . ' - New Deposit Alert',
         );
     }
 

@@ -28,7 +28,7 @@ class WithdrawalMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: env('APP_NAME') . ' - Withdrawal Request',
+            subject: config('app.name') . ' - Withdrawal Request',
         );
     }
 

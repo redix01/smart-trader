@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ env('APP_NAME') }}</title>
+    <title>{{ config('app.name') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         th, td {
@@ -31,7 +31,7 @@
                              style="height: 40px; width: auto;">
                     @else
                         <!-- Site Name as Logo (fallback) -->
-                        <h3 style="margin: 0; color: white; font-weight: bold;">{{ env('APP_NAME') }}</h3>
+                        <h3 style="margin: 0; color: white; font-weight: bold;">{{ config('app.name') }}</h3>
                     @endif
                 </div>
                 <h2 class="text-center">Deposit Approval</h2>
@@ -69,7 +69,7 @@
                 <p>Best regards,<br><strong>The Finance Team</strong></p>
             </div>
             <div class="card-footer text-center text-muted">
-                © {{ Date('Y') }} {{ env('APP_NAME') }} - All Rights Reserved
+                © {{ Date('Y') }} {{ config('app.name') }} - All Rights Reserved
             </div>
         </div>
     </div>

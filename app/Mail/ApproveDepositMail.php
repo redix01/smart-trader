@@ -28,7 +28,7 @@ class ApproveDepositMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: env('APP_NAME') . ' - Approve Deposit',
+            subject: config('app.name') . ' - Approve Deposit',
         );
     }
 
